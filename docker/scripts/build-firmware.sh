@@ -8,6 +8,8 @@ jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
 case "$jobs" in *[!0-9]*|''|0)exit 64;;esac
 if test "$jobs" -gt 8; then jobs=8; fi
 flags='-mno-fix-cortex-a53-835769 -B/opt/binutils230/aarch64-linux-gnu/bin/'
+# U-Boot board variant: sy108 (default) or l70mb (pin map, trustos size, boot volume bound).
+case "${BOARD:-sy108}" in sy108) ubflags=$flags;; l70mb) ubflags="$flags -DUDX_BOARD_L70MB";; *) exit 64;; esac
 splsrc=/src/chipram
 splout=/build/chipram
 ubsrc=/src/u-boot
@@ -29,7 +31,7 @@ case "$part" in all|spl)
  ;;esac
 case "$part" in all|uboot)
  make -C "$ubsrc" O="$ubout" ARCH=arm DTC="$dtc" CROSS_COMPILE=aarch64-unisoc-linux- udx710_4h10_recon_defconfig > /out/build-uboot.log 2>&1
- make -C "$ubsrc" O="$ubout" ARCH=arm DTC="$dtc" CROSS_COMPILE=aarch64-unisoc-linux- DEVICE_TREE=udx710_4h10_recon KCFLAGS="$flags" -j"$jobs" >> /out/build-uboot.log 2>&1
+ make -C "$ubsrc" O="$ubout" ARCH=arm DTC="$dtc" CROSS_COMPILE=aarch64-unisoc-linux- DEVICE_TREE=udx710_4h10_recon KCFLAGS="$ubflags" -j"$jobs" >> /out/build-uboot.log 2>&1
  python3 /opt/boot/package.py uboot "$ubout" /out
  ;;esac
 python3 /opt/boot/package.py manifest /out

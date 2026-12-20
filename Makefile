@@ -1,4 +1,6 @@
 LABEL ?= dev
+BOARD ?= sy108
+export BOARD
 .PHONY: all uboot spl offline
 export SPL_IMAGE SML_IMAGE MAIN_CAPSULE RECOVERY_CAPSULE
 all:

@@ -6,6 +6,8 @@ label=${1:-dev}
 part=${2:-all}
 case "$label" in *[!a-zA-Z0-9_-]*|'') echo 'Invalid output name.' >&2; exit 64;;esac
 case "$part" in all|spl|uboot|offline);;*)exit 64;;esac
+board=${BOARD:-sy108}
+case "$board" in sy108|l70mb);;*) echo "Unknown BOARD: $board (sy108 or l70mb)" >&2; exit 64;;esac
 if test "$part" = offline; then
  : "${SPL_IMAGE:?Set SPL_IMAGE to the original SPL input}"
  : "${SML_IMAGE:?Set SML_IMAGE to the original SML input}"
@@ -21,7 +23,7 @@ docker build --platform linux/amd64 -f "$root/docker/Dockerfile" -t "$image" "$r
 out=$root/build/$label
 mkdir -p "$out"
 if test "$part" = offline; then
- exec docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
+ exec docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" --env "BOARD=$board" \
   --env "OEM_COMMIT=$(git -C "$root" rev-parse oem)" \
   --env "SOURCE_COMMIT=$(git -C "$root" rev-parse HEAD)" \
   --env "BUILD_IMAGE_ID=$(docker image inspect "$image" --format '{{.Id}}')" \
@@ -34,5 +36,5 @@ if test "$part" = offline; then
   --mount "type=bind,source=$RECOVERY_CAPSULE,target=/inputs/recovery.bin,readonly" \
   --mount "type=bind,source=$out,target=/out" --entrypoint /bin/sh "$image" /opt/boot/offline.sh
 fi
-exec docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" \
+exec docker run --rm --platform linux/amd64 --network none --user "$(id -u):$(id -g)" --env "BOARD=$board" \
  --mount "type=bind,source=$out,target=/out" "$image" "$part"

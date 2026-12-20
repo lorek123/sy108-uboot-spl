@@ -26,6 +26,8 @@ make LABEL=dev spl    # 仅编译 SPL
 make LABEL=dev uboot  # 仅编译 U-Boot
 ```
 
+`BOARD` 选择 U-Boot 板级配置：默认 `sy108`；`BOARD=l70mb` 使用 L70MB 的引脚表、1 MiB trustos 分区与 116 LEB 启动卷上限（例如 `make LABEL=l70mb BOARD=l70mb uboot`）。SPL 与板型无关。
+
 首次构建 Docker 镜像时会联网拉取固定版本的工具链依赖；随后的固件编译容器全程在 `--network none` 离线环境下运行。也可单独构建容器镜像：
 
 ```sh
