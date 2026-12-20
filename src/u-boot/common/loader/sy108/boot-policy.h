@@ -11,7 +11,7 @@
 #include <stdint.h>
 #endif
 #define UDX_MISC_ENV_BYTES 0x100000u
-#define UDX_BOOT_VOLUME_BYTES (133u*126976u)
+#define UDX_BOOT_VOLUME_BYTES (116u*126976u) /* L70MB: factory boot volume is 116 LEBs (SY108: 133) */
 #define UDX_RECOVERY_VOLUME_BYTES (149u*126976u)
 #define UDX_BOOT_STATE_KEY "udx_boot_state"
 #define UDX_OPENWRT_ROOT_ARGS "ubi.mtd=ubipac ubi.block=0,rootfs root=/dev/ubiblock0_21 rootfstype=squashfs ro rootwait"

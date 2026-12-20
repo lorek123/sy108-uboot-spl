@@ -97,6 +97,11 @@ STATIC_FUNC struct recovered_nand_device jsc_device_table[] = {
  {161, UBOOT_NAND_STRING(418), UBOOT_NAND_STRING(103)},
  {0, 0, 0}
 };
+/* L70MB: Dosilicon, present in the L70MB stock U-Boot (strings "Dosilicon", "FMND2G08S3D-ID"). */
+STATIC_FUNC struct recovered_nand_device dosilicon_device_table[] = {
+ {170, "FMND2G08S3D-ID", "2Gb,x08,1.8V"},
+ {0, 0, 0}
+};
 STATIC_FUNC struct recovered_nand_maker maker_table[] = {
  {236, UBOOT_NAND_STRING(23), jsc_device_table},
  {173, UBOOT_NAND_STRING(23), jsc_device_table},
@@ -107,6 +112,7 @@ STATIC_FUNC struct recovered_nand_maker maker_table[] = {
  {200, UBOOT_NAND_STRING(43), esmt_device_table},
  {1, UBOOT_NAND_STRING(48), skyhigh_device_table},
  {239, UBOOT_NAND_STRING(56), winbond_device_table},
+ {248, "Dosilicon", dosilicon_device_table},
  {0, 0, 0}
 };
 STATIC_FUNC struct recovered_nand_device micron_device_table[] = {
@@ -152,6 +158,9 @@ STATIC_FUNC struct sprd_nand_param sprd_nand_param_table[] = {
  { {0xc8,0x5a,0x90,0x4,0x34}, 200,90,131072,2048,2048,512,128,0,5, {32,12,10}, {32,8,18,14,18,0} },
  { {0xc8,0xac,0x90,0x15,0x56}, 200,172,131072,4096,2048,512,64,0,5, {10,20,20}, {16,4,9,7,9,0} },
  { {0xc8,0xac,0x80,0x19,0x30}, 200,172,262144,2048,4096,512,256,0,5, {5,12,10}, {32,8,18,14,18,0} },
+ /* L70MB stock U-Boot/SPL table only (byte-recovered, custom/tools/nand-table-diff.py) */
+ { {0xc2,0xaa,0x90,0x11,0x7}, 194,170,131072,2048,2048,512,128,0,5, {5,12,10}, {32,8,18,14,18,0} },
+ { {0xf8,0xaa,0x90,0x15,0x46}, 248,170,131072,2048,2048,512,64,0,5, {5,15,10}, {16,4,9,7,9,0} },
  { {0x0,0x0,0x0,0x0,0x0}, 0,0,262144,2048,4096,512,128,1,5, {10,21,15}, {16,8,2,14,0,0} },
 };
 STATIC_FUNC struct recovered_nand_device winbond_device_table[] = {
@@ -182,7 +191,7 @@ STATIC_FUNC void __PrintNandInfo(struct sprd_nand_param *p)
  struct recovered_nand_device *device;
  printf("%s\n",__func__);
  maker=__FindNandMaker(p->idmaker);
- device=__FindNandDevice(maker,p->id_device);
+ device=maker?__FindNandDevice(maker,p->id_device):0;
  if(!device) printf("idMaker (%02x) is in conflict with other\n",p->idmaker);
  else printf("device is %s:%s\n",maker->name,device->name);
  printf("block size is %d\n",p->nBlkSize);

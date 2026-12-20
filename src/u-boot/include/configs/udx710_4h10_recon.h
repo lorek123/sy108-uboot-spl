@@ -280,7 +280,7 @@
 #define UBIPAC_PART  "ubipac"
 #define UBI_ATTACH_INFO "ubi.mtd=ubipac"
 #define MTDIDS_DEFAULT "nand0=sprd-nand"
-#define MTDPARTS_DEFAULT "mtdparts=sprd-nand:256k(splloader),1280k(uboot),768k(sml),128k(trustos),1280k(ubootbak),768k(smlbak),128k(trustosbak),-(ubipac)"
+#define MTDPARTS_DEFAULT "mtdparts=sprd-nand:256k(splloader),1280k(uboot),768k(sml),1024k(trustos),1280k(ubootbak),768k(smlbak),1024k(trustosbak),-(ubipac)"  /* L70MB: 1 MiB trustos/trustosbak */
 
 /* NAND */
 #define CONFIG_SYS_MAX_NAND_DEVICE	1
