@@ -175,10 +175,13 @@ def main(out, expected):
                 cases.append({'name':name,'expected_accept':passed,'returncode':rc,'detail':log.strip()})
             spl_case('original_SML',inputs['sml'],True,limit=0x10000)
             spl_case('new_envelope',data,True)
-            spl_case('NAND_four_verifications_and_version_commit',data,True,bundle=True)
+            # The fused anti-rollback counter already equals the version of the SML the board
+            # boots today (SY108: 0, L70MB: 2047); a boot with the same SML must not raise it.
+            fused=int.from_bytes(cert[304:308] if cert[:4]==b'\0\0\0\0' else cert[336:340],'little')
+            spl_case('NAND_four_verifications_and_version_commit',data,True,version=fused,bundle=True)
             for name,position in [('donor_corrupted',offset+100),('signature_corrupted',certoff+count-1),('public_key_corrupted',certoff+20)]:
                 bad=bytearray(data);bad[position]^=1;spl_case(name,bad,False)
-            spl_case('rollback_version_rejected',data,False,version=1)
+            spl_case('rollback_version_rejected',data,False,version=fused+1)
             spl_case('read_window_truncated',data,False,limit=certoff+count-1)
             report['SPL_source_checks']=cases
             rc,log=guest(out/'boot-check',[]);assert rc==0,log
